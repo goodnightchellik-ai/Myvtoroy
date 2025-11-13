@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survival Master ULTIMATE</title>
+    <style>
+        /* СБРОС СТИЛЕЙ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ОСНОВНЫЕ СТИЛИ */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        .game-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .player-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: rgba(15, 52, 96, 0.6);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* НАВИГАЦИЯ */
+        .game-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #0f3460, #533483);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+        }
+
+        /* СЕКЦИИ ИГРЫ */
+        .game-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* СЕТКИ */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+
+        /* КАРТОЧКИ */
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ПРОГРЕСС БАРЫ */
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00b4db, #0083b0);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* РЕДКОСТИ */
+        .common { color: #b0b0b0; border-left: 4px solid #b0b0b0; }
+        .uncommon { color: #27ae60; border-left: 4px solid #27ae60; }
+        .rare { color: #3498db; border-left: 4px solid #3498db; }
+        .epic { color: #9b59b6; border-left: 4px solid #9b59b6; }
+        .legendary { color: #f1c40f; border-left: 4px solid #f1c40f; }
+        .arcane { color: #00ffff; border-left: 4px solid #00ffff; }
+        .nemeless { color: #ff6b6b; border-left: 4px solid #ff6b6b; }
+
+        /* КНОПКИ */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-primary { background: linear-gradient(45deg, #0f3460, #533483); color: white; }
+        .btn-success { background: linear-gradient(45deg, #27ae60, #2ecc71); color: white; }
+        .btn-warning { background: linear-gradient(45deg, #e67e22, #f39c12); color: white; }
+        .btn-danger { background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .game-nav { grid-template-columns: repeat(2, 1fr); }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .player-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- ЗАГОЛОВОК И СТАТЫ -->
+        <header class="game-header">
+            <h1>🐉 SURVIVAL MASTER ULTIMATE</h1>
+            <div class="player-stats">
+                <div class="stat-card">
+                    <h3>⚡ Энергия</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="energy-bar" style="width: 85%"></div>
+                    </div>
+                    <span id="energy">85/100</span>
+                </div>
+                <div class="stat-card">
+                    <h3>🏆 Уровень</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="exp-bar" style="width: 45%"></div>
+                    </div>
+                    <span id="level">15 (45%)</span>
+                </div>
+                <div class="stat-card">
+                    <h3>💰 Ресурсы</h3>
+                    <div>🪨 <span id="stone-count">1250</span></div>
+                    <div>🪵 <span id="wood-count">890</span></div>
+                    <div>💎 <span id="gem-count">45</span></div>
+                </div>
+                <div class="stat-card">
+                    <h3>🏰 База</h3>
+                    <div>Уровень: <span id="base-level">3</span></div>
+                    <div>Слотов: <span id="base-slots">5/8</span></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- НАВИГАЦИЯ -->
+        <nav class="game-nav">
+            <button class="nav-btn active" onclick="showSection('profile')">👤 Профиль</button>
+            <button class="nav-btn" onclick="showSection('base')">🏰 База</button>
+            <button class="nav-btn" onclick="showSection('crafting')">🛠️ Крафт</button>
+            <button class="nav-btn" onclick="showSection('pets')">🐉 Питомцы</button>
+            <button class="nav-btn" onclick="showSection('quests')">🎯 Квесты</button>
+            <button class="nav-btn" onclick="showSection('market')">🏪 Рынок</button>
+            <button class="nav-btn" onclick="showSection('skills')">📊 Навыки</button>
+            <button class="nav-btn" onclick="showSection('multiplayer')">👥 Гильдия</button>
+        </nav>
+
+        <!-- СЕКЦИЯ ПРОФИЛЯ -->
+        <section id="profile" class="game-section active">
+            <h2>👤 Персонаж</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📊 Характеристики</h3>
+                    <div>💪 Сила: <span id="str">12</span></div>
+                    <div>🎯 Ловкость: <span id="agi">8</span></div>
+                    <div>🧠 Интеллект: <span id="int">15</span></div>
+                    <div>❤️ Здоровье: <span id="hp">150/150</span></div>
+                    <button class="btn btn-primary" onclick="upgradeStat('str')">Улучшить силу (50 💎)</button>
+                </div>
+                <div class="card">
+                    <h3>⚔️ Снаряжение</h3>
+                    <div class="equipment-slots">
+                        <div>🛠️ Инструмент: <span class="rare">Стальная кирка</span></div>
+                        <div>🧢 Шлем: <span class="uncommon">Кожаный шлем</span></div>
+                        <div>🎽 Броня: <span class="common">Тканевая броня</span></div>
+                        <button class="btn btn-primary" onclick="showSection('crafting')">🛠️ Крафтить</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ БАЗЫ -->
+        <section id="base" class="game-section">
+            <h2>🏰 Твоя база</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>⛰️ Рудник</h3>
+                    <p>Уровень: 2</p>
+                    <p>Добыча: 25 камня/час</p>
+                    <button class="btn btn-primary" onclick="upgradeBuilding('mine')">Улучшить (500 🪨)</button>
+                </div>
+                <div class="card">
+                    <h3>🌲 Лесопилка</h3>
+                    <p>Уровень: 1</p>
+                    <p>Добыча: 15 дерева/час</p>
+                    <button class="btn btn-primary" onclick="upgradeBuilding('sawmill')">Улучшить (300 🪵)</button>
+                </div>
+                <div class="card">
+                    <h3>🏠 Жилье</h3>
+                    <p>Уровень: 3</p>
+                    <p>+3 слота для построек</p>
+                    <button class="btn btn-primary" onclick="upgradeBuilding('house')">Улучшить (1000 🪨)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ КРАФТА -->
+        <section id="crafting" class="game-section">
+            <h2>🛠️ Крафтинг</h2>
+            <div class="grid-4">
+                <div class="card uncommon">
+                    <h3>🛠️ Железная кирка</h3>
+                    <p>Требуется:</p>
+                    <p>🪨 Камень: 50</p>
+                    <p>🪵 Дерево: 20</p>
+                    <button class="btn btn-success" onclick="craftItem('iron_pickaxe')">Создать</button>
+                </div>
+                <div class="card rare">
+                    <h3>⚔️ Стальной меч</h3>
+                    <p>Требуется:</p>
+                    <p>🪨 Камень: 100</p>
+                    <p>💎 Изумруд: 5</p>
+                    <button class="btn btn-success" onclick="craftItem('steel_sword')">Создать</button>
+                </div>
+                <div class="card epic">
+                    <h3>🔮 Магический жезл</h3>
+                    <p>Требуется:</p>
+                    <p>🪵 Дерево: 50</p>
+                    <p>💎 Изумруд: 15</p>
+                    <button class="btn btn-success" onclick="craftItem('magic_wand')">Создать</button>
+                </div>
+                <div class="card legendary">
+                    <h3>🐉 Доспех дракона</h3>
+                    <p>Требуется:</p>
+                    <p>💎 Изумруд: 100</p>
+                    <p>🔥 Чешуя дракона: 1</p>
+                    <button class="btn btn-success" onclick="craftItem('dragon_armor')">Создать</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ ПИТОМЦЕВ -->
+        <section id="pets" class="game-section">
+            <h2>🐉 Питомцы и спутники</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>🐲 Огненный дракон</h3>
+                    <p>Уровень: 5</p>
+                    <p>Привязанность: 75%</p>
+                    <p>Способность: +20% к добыче</p>
+                    <button class="btn btn-warning" onclick="feedPet('dragon')">🍖 Покормить</button>
+                </div>
+                <div class="card">
+                    <h3>🦉 Мудрая сова</h3>
+                    <p>Уровень: 3</p>
+                    <p>Привязанность: 60%</p>
+                    <p>Способность: +15% к опыту</p>
+                    <button class="btn btn-warning" onclick="feedPet('owl')">🍖 Покормить</button>
+                </div>
+                <div class="card">
+                    <h3>🤖 Боевой робот</h3>
+                    <p>Уровень: 7</p>
+                    <p>Привязанность: 90%</p>
+                    <p>Способность: Защита базы</p>
+                    <button class="btn btn-warning" onclick="feedPet('robot')">🔋 Зарядить</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ДОБАВИМ ОСТАЛЬНЫЕ СЕКЦИИ ПО АНАЛОГИИ -->
+
+    </div>
+
+    <script>
+        // БАЗОВАЯ СТРУКТУРА ДАННЫХ ИГРЫ
+        const gameData = {
+            player: {
+                level: 15,
+                experience: 450,
+                maxExperience: 1000,
+                energy: 85,
+                maxEnergy: 100,
+                stats: {
+                    strength: 12,
+                    agility: 8,
+                    intelligence: 15,
+                    health: 150
+                },
+                resources: {
+                    stone: 1250,
+                    wood: 890,
+                    gems: 45,
+                    gold: 1200
+                },
+                equipment: {
+                    tool: { name: "Стальная кирка", rarity: "rare", bonus: 25 },
+                    helmet: { name: "Кожаный шлем", rarity: "uncommon", bonus: 10 },
+                    armor: { name: "Тканевая броня", rarity: "common", bonus: 5 }
+                },
+                base: {
+                    level: 3,
+                    slots: 5,
+                    maxSlots: 8,
+                    buildings: {
+                        mine: { level: 2, production: 25 },
+                        sawmill: { level: 1, production: 15 },
+                        house: { level: 3 }
+                    }
+                },
+                pets: [
+                    { type: "dragon", name: "Огненный дракон", level: 5, affection: 75 },
+                    { type: "owl", name: "Мудрая сова", level: 3, affection: 60 },
+                    { type: "robot", name: "Боевой робот", level: 7, affection: 90 }
+                ],
+                skills: {
+                    mining: 25,
+                    woodcutting: 18,
+                    crafting: 32,
+                    combat: 15
+                }
+            },
+            lastSave: Date.now()
+        };
+
+        // СИСТЕМА СОХРАНЕНИЯ
+        function saveGame() {
+            gameData.lastSave = Date.now();
+            localStorage.setItem('survivalUltimate', JSON.stringify(gameData));
+            showNotification('💾 Игра сохранена!', 'success');
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('survivalUltimate');
+            if (saved) {
+                Object.assign(gameData, JSON.parse(saved));
+                updateUI();
+            }
+        }
+
+        // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+        function updateUI() {
+            // Обновляем статистику
+            document.getElementById('energy').textContent = `${gameData.player.energy}/${gameData.player.maxEnergy}`;
+            document.getElementById('energy-bar').style.width = `${(gameData.player.energy / gameData.player.maxEnergy) * 100}%`;
+            
+            document.getElementById('level').textContent = `${gameData.player.level} (${Math.round((gameData.player.experience / gameData.player.maxExperience) * 100)}%)`;
+            document.getElementById('exp-bar').style.width = `${(gameData.player.experience / gameData.player.maxExperience) * 100}%`;
+            
+            // Ресурсы
+            document.getElementById('stone-count').textContent = gameData.player.resources.stone;
+            document.getElementById('wood-count').textContent = gameData.player.resources.wood;
+            document.getElementById('gem-count').textContent = gameData.player.resources.gems;
+            
+            // База
+            document.getElementById('base-level').textContent = gameData.player.base.level;
+            document.getElementById('base-slots').textContent = `${gameData.player.base.slots}/${gameData.player.base.maxSlots}`;
+            
+            // Характеристики
+            document.getElementById('str').textContent = gameData.player.stats.strength;
+            document.getElementById('agi').textContent = gameData.player.stats.agility;
+            document.getElementById('int').textContent = gameData.player.stats.intelligence;
+            document.getElementById('hp').textContent = `${gameData.player.stats.health}/${gameData.player.stats.health}`;
+        }
+
+        // СИСТЕМА СЕКЦИЙ
+        function showSection(sectionId) {
+            // Скрываем все секции
+            document.querySelectorAll('.game-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Убираем активные кнопки
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Показываем нужную секцию
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Активируем кнопку
+            event.target.classList.add('active');
+        }
+
+        // СИСТЕМА УВЕДОМЛЕНИЙ
+        function showNotification(message, type = 'info') {
+            // Создаем уведомление
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#3498db'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ИГРОВЫЕ ФУНКЦИИ
+        function upgradeStat(stat) {
+            if (gameData.player.resources.gems >= 50) {
+                gameData.player.resources.gems -= 50;
+                gameData.player.stats[stat]++;
+                updateUI();
+                saveGame();
+                showNotification(`✅ ${stat.toUpperCase()} улучшена!`, 'success');
+            } else {
+                showNotification('❌ Недостаточно изумрудов!', 'error');
+            }
+        }
+
+        function upgradeBuilding(building) {
+            const cost = building === 'mine' ? 500 : building === 'sawmill' ? 300 : 1000;
+            const resource = building === 'mine' || building === 'house' ? 'stone' : 'wood';
+            
+            if (gameData.player.resources[resource] >= cost) {
+                gameData.player.resources[resource] -= cost;
+                gameData.player.base.buildings[building].level++;
+                gameData.player.base.buildings[building].production += 10;
+                updateUI();
+                saveGame();
+                showNotification(`✅ ${building} улучшена!`, 'success');
+            } else {
+                showNotification(`❌ Недостаточно ${resource === 'stone' ? 'камня' : 'дерева'}!`, 'error');
+            }
+        }
+
+        function craftItem(item) {
+            const recipes = {
+                iron_pickaxe: { stone: 50, wood: 20 },
+                steel_sword: { stone: 100, gems: 5 },
+                magic_wand: { wood: 50, gems: 15 },
+                dragon_armor: { gems: 100 }
+            };
+            
+   
